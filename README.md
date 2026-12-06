@@ -1,48 +1,33 @@
 # shd-rs
 
-Reader and writer for Warcraft III shadow maps, `war3map.shd`: the
-static shadows World Editor bakes under doodads and cliffs, a byte per
-cell, four cells to a terrain cell (32 world units), as the pathing
-map's. A library and a small CLI; the [wc3-rs](../wc3-rs) editor shows
-the file as a picture in its texture viewer.
+Reader and writer for `war3map.shd`, the static shadows World Editor bakes
+under doodads and cliffs. The [wc3-rs](../wc3-rs) editor shows it as a
+picture in its texture viewer.
 
-Every map of the game and the corpus (208 files) has exactly its
-terrain's size, and reads and writes back.
+## At a glance
 
-## Format
+- **Code:** `src/lib.rs` (`size_for_terrain`, `parse`, `to_rgba`, write),
+  `src/main.rs` (CLI: `shd-rs war3map.shd 97 97` checks it against a
+  terrain of 97 by 97 points).
+- **Build / test:** `cargo test`; `SHD_CORPUS=<folder of map folders>
+  cargo test --release corpus -- --ignored` (reads each map's
+  `war3map.w3e` for the size). All 208 corpus files have exactly their
+  terrain's size and read and write back.
 
-No header: `16 × cells` bytes, the terrain's cells (`war3map.w3e`'s
-points less one, across and up) four by four, row by row from the
-bottom left. 0 is no shadow; World Editor stores 255 for a shadow, and
-other values are kept as they are.
+## Rules
 
-So the size comes from the terrain: `size_for_terrain(width, height)`
-gives the grid for a terrain of that many points, and `parse(bytes,
-width, height)` checks the file has it.
+- **The size comes from the terrain** (no header):
+  `size_for_terrain(width, height)` gives the grid for that many points;
+  `parse(bytes, width, height)` checks the file has it.
+- Values other than 0 and 255 are kept as they are.
 
-One description of the format has the shadows drawn per terrain cell at
-`indexX * 512 / 15` within it, smaller at the cell's edges; that's how
-the game draws them, not what the file stores.
+## Reference: format
 
-## Library
+`16 × cells` bytes, no header: the terrain's cells (`war3map.w3e`'s points
+less one, across and up) four by four, row by row from the bottom left —
+four shadow cells to a terrain cell (32 world units), like the pathing
+map. 0 is no shadow; World Editor stores 255 for a shadow.
 
-```rust
-let (w, h) = shd_rs::size_for_terrain(terrain.width, terrain.height);
-let shadows = shd_rs::parse(&std::fs::read("war3map.shd")?, w, h)?;
-let rgba = shadows.to_rgba(); // north up, dark where there's shadow
-```
-
-## CLI
-
-```sh
-shd-rs war3map.shd 97 97   # check against a terrain of 97 by 97 points
-```
-
-## Tests
-
-```sh
-cargo test
-SHD_CORPUS=<folder of map folders> cargo test --release corpus -- --ignored
-```
-
-The corpus test reads each map's `war3map.w3e` for the size.
+One description has the shadows drawn per terrain cell at
+`indexX * 512 / 15`, smaller at the edges: that's how the game draws them,
+not what the file stores.
