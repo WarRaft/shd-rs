@@ -1,7 +1,7 @@
 //! Reader and writer for Warcraft III shadow maps, `war3map.shd`: the
-//! static shadows World Editor bakes under doodads and cliffs, a byte per
-//! cell, four cells to a terrain cell (32 world units), as the pathing
-//! map's.
+//! static shadows World Editor bakes, the terrain's and those of doodads
+//! with `shadow` in their table, a byte per cell, four cells to a
+//! terrain cell (32 world units), as the pathing map's.
 //!
 //! The file has no header: its size is its grid's, which is the
 //! terrain's (`war3map.w3e`): [`size_for_terrain`] gives it from the

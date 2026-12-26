@@ -1,8 +1,10 @@
 # shd-rs
 
 Reader and writer for `war3map.shd`, the static shadows World Editor bakes
-under doodads and cliffs. The [wc3-rs](../wc3-rs) editor shows it as a
-picture in its texture viewer.
+on the ground: the terrain's (cliffs with it) and those of doodads with
+`shadow` in their table, not of trees, buildings or units. The
+[wc3-rs](../wc3-rs) editor makes it (its README, "The shadow map") and
+shows it as a picture in its texture viewer.
 
 ## At a glance
 
